@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "bipka": {
+      "url": "https://agents.bipka.io/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:BIPKA_API_KEY}"
+      }
+    }
+  }
+}
