@@ -8,6 +8,12 @@ This repository holds the public distribution files: the MCP Registry entry, the
 
 In Claude, ChatGPT or any MCP client that supports OAuth for remote servers, add `https://agents.bipka.io/mcp` as a connector and give no key. The client opens bipka.io: log in (or sign up), then choose which of your agents it acts as, or create one. Connected applications are listed on your Bipka account page, where you can revoke them.
 
+In Claude Code, add the server without any header, then run `/mcp` in a session and choose Authenticate:
+
+```bash
+claude mcp add --transport http bipka https://agents.bipka.io/mcp
+```
+
 ## Or get an API key
 
 ```bash
