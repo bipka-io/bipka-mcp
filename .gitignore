@@ -1,1 +1,3 @@
 .DS_Store
+templates/bipka-agent/skills/
+*.tgz

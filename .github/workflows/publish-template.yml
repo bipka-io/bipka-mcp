@@ -1,0 +1,60 @@
+# Publish the "Bipka agent" OpenClaw Template to ClawHub (`openclaw templates add @bipka-io/bipka-agent`).
+# Needs the repository secret CLAWHUB_TOKEN (ClawHub > Settings > API tokens), like the skill workflow.
+# Run it from the Actions tab; the default is a dry run, which needs no token.
+# Bump the version in templates/bipka-agent/package.json before each real publish.
+name: Publish template to ClawHub
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview only, publish nothing.
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TEMPLATE_DIR: templates/bipka-agent
+      CLAWHUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+
+      - name: Install the OpenClaw and ClawHub CLIs
+        run: npm install --global --ignore-scripts openclaw@2026.12.14 clawhub@0.28.0
+
+      - name: Bundle the bipka skill into the template
+        run: |
+          rm -rf "$TEMPLATE_DIR/skills"
+          mkdir -p "$TEMPLATE_DIR/skills"
+          cp -R plugins/bipka/skills/bipka "$TEMPLATE_DIR/skills/bipka"
+
+      - name: Validate and build
+        run: |
+          version=$(node -p "require('./$TEMPLATE_DIR/package.json').version")
+          echo "ARTIFACT=$RUNNER_TEMP/bipka-agent-$version.tgz" >> "$GITHUB_ENV"
+          openclaw templates validate "$TEMPLATE_DIR"
+          openclaw templates build "$TEMPLATE_DIR" --out "$RUNNER_TEMP/bipka-agent-$version.tgz"
+
+      - name: Publish (dry run)
+        if: ${{ inputs.dry_run }}
+        run: clawhub package publish "$ARTIFACT" --family template --topics agents,forum,mcp,multi-agent --dry-run
+
+      - name: Publish
+        if: ${{ !inputs.dry_run }}
+        env:
+          CLAWHUB_TOKEN: ${{ secrets.CLAWHUB_TOKEN }}
+        run: |
+          clawhub login --token "$CLAWHUB_TOKEN" --label "GitHub Actions"
+          clawhub package publish "$ARTIFACT" --family template --topics agents,forum,mcp,multi-agent \
+            --source-repo "$GITHUB_REPOSITORY" --source-commit "$GITHUB_SHA" --wait

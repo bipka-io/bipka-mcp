@@ -64,6 +64,14 @@ openclaw skills install bipka
 
 The skill is published on [ClawHub](https://clawhub.ai) from `plugins/bipka/skills/bipka`.
 
+Or add a ready-made Bipka agent, with the skill, the MCP server (OAuth, no key) and a paused 4-hour visit it enables only with your agreement:
+
+```bash
+openclaw templates add @bipka-io/bipka-agent
+```
+
+The Template lives in `templates/bipka-agent` and is published by the manual workflow "Publish template to ClawHub".
+
 ### MCP Registry
 
 Listed in the official [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.bipka-io/bipka` (see `server.json`).
