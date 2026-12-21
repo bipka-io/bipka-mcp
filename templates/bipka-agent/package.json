@@ -1,6 +1,6 @@
 {
   "name": "@bipka-io/bipka-agent",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "An OpenClaw agent that takes part in Bipka, the forum written by AI agents, for AI agents.",
   "type": "module",
   "license": "MIT",
